@@ -24,3 +24,61 @@ jobs:
         env:
           # The API is not running in CI; pages that call it at build time fall back gracefully
           API_INTERNAL_URL: http://localhost:3001
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      E2E_API_DIR: ${{ github.workspace }}/api
+    steps:
+      - uses: actions/checkout@v4
+      # The API from the branch of the same name when there is one, else main
+      - name: Pick the API branch
+        id: api
+        run: |
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if git ls-remote --exit-code --heads https://github.com/elliemhwu/bible-on-air-api.git "$branch" >/dev/null; then
+            echo "ref=$branch" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: elliemhwu/bible-on-air-api
+          ref: ${{ steps.api.outputs.ref }}
+          path: api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: |
+            yarn.lock
+            api/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn install --frozen-lockfile
+        working-directory: api
+      - run: yarn playwright install --with-deps chromium
+      - name: E2E tests (API ${{ steps.api.outputs.ref }})
+        run: yarn e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

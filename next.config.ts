@@ -10,6 +10,8 @@ const apiBase =
   "http://localhost:3001";
 
 const nextConfig: NextConfig = {
+  // The e2e tests run their own dev server next to yours (yarn e2e)
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   reactCompiler: true,
   async rewrites() {
