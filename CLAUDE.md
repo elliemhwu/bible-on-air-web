@@ -310,7 +310,8 @@ export async function getArticle(date: string): Promise<Article> {
 
 ## 開發規範
 
-- 檢查：`yarn typecheck`、`yarn lint`、`yarn lint:styles`（顏色只能來自 `app/styles/colors.css`）、`yarn test`（Vitest，`lib/**/*.test.ts`）、`yarn build`；CI 在 `.github/workflows/ci.yml`。
+- 檢查：`yarn typecheck`、`yarn lint`、`yarn lint:styles`（顏色只能來自 `app/styles/colors.css`）、`yarn test`（Vitest，`lib/**/*.test.ts`、`components/**/*.test.tsx`）、`yarn build`；CI 在 `.github/workflows/ci.yml`。
+- E2E：`yarn e2e`（Playwright，真的 API + 自己的資料庫 `boa_e2e_web`，每次清空），說明見 `e2e/README.md`。
 - **樣式規範：`docs/style-guide.md`**（顏色三層結構、字型分工、共用元件、待整理清單）。改樣式前先看。
 
 - 使用 TypeScript，避免 `any`。
